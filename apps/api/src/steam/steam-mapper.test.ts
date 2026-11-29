@@ -252,6 +252,23 @@ describe("mapGameProgress (errors)", () => {
     });
   });
 
+  it("reads a refusal that carries no prose as a game without achievements", () => {
+    const player: SteamPlayerAchievementsResponse = { playerstats: { success: false } };
+    expect(mapGameProgress(validSchema, player)).toEqual({
+      ok: false,
+      error: "NO_ACHIEVEMENTS",
+    });
+  });
+
+  it("shows every achievement locked when Steam sends no player list", () => {
+    const player: SteamPlayerAchievementsResponse = { playerstats: { success: true } };
+    const result = mapGameProgress(validSchema, player);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.completion).toMatchObject({ unlocked: 0, total: 1 });
+  });
+
   it("returns NO_ACHIEVEMENTS when the schema has no achievements", () => {
     const player: SteamPlayerAchievementsResponse = {
       playerstats: { success: true, achievements: [] },
@@ -282,6 +299,13 @@ describe("mapGameTally", () => {
         unlocktime: flag === 1 ? (unlockTimes[index] ?? 1697568656) : 0,
       })),
     },
+  });
+
+  it("returns NO_ACHIEVEMENTS when Steam sends no player list", () => {
+    expect(mapGameTally({ playerstats: { success: true } })).toEqual({
+      ok: false,
+      error: "NO_ACHIEVEMENTS",
+    });
   });
 
   it("counts the achievements this player has earned", () => {
