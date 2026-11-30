@@ -123,6 +123,20 @@ describe("createSteamClient (answers)", () => {
   });
 });
 
+describe("createSteamClient (default transport)", () => {
+  it("calls Steam through the global fetch when none is injected", async () => {
+    const fetchImpl = stubFetch(() => jsonResponse({ response: { players: [] } }));
+    vi.stubGlobal("fetch", fetchImpl);
+    try {
+      await createSteamClient({ apiKey: API_KEY }).getPlayerSummaries(STEAM_ID);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(urlOf(fetchImpl)).toContain("/ISteamUser/GetPlayerSummaries/v2/");
+  });
+});
+
 describe("createSteamClient (failures)", () => {
   it("raises when Steam rate-limits us", async () => {
     const client = clientWith(stubFetch(() => jsonResponse({}, TOO_MANY_REQUESTS)));

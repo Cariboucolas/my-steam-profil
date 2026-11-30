@@ -44,6 +44,12 @@ describe("worker fetch handler", () => {
     await expect(response.json()).resolves.toEqual({ status: "ok" });
   });
 
+  it("builds a Steam gateway of its own when none is injected", async () => {
+    const response = await createFetchHandler()(new Request(HEALTH), { STEAM_API_KEY: API_KEY });
+
+    expect(response.status).toBe(OK);
+  });
+
   it("hands the gateway the key it was given", async () => {
     const createGateway = vi.fn(() => unusedGateway);
     const handle = createFetchHandler(createGateway);
